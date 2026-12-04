@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>حاسبة القروض | بسيطة وموافقة للهاتف</title>
+  <!-- خط القاهرة العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* منع التكبير عند النقر السريع على أزرار + و - في الهاتف */
+    .stepper-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* تنسيق شريط التمرير Range Input بشكل مناسب للمس */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 28px;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -8px;
+      background-color: #38bdf8;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      background-color: #7dd3fc;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    input[type="range"]::-moz-range-thumb {
+      background-color: #38bdf8;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      border: 3px solid #0f172a;
+    }
+
+    /* إخفاء أسهم حقول الأرقام الافتراضية */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 pb-10">
+
+  <!-- شريط نتيجة ثابت بالأعلى لمتابعة القسط الشهري فوراً أثناء التعديل على الهاتف -->
+  <div class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-slate-950/50">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold text-sky-400">الاقتطاع الشهري</div>
+        <div id="monthlyPaymentDzd" class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+          11,257.38 دج
+        </div>
+      </div>
+      <div class="text-left">
+        <div id="monthlyPaymentMillion" class="text-xs font-bold text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-lg">
+          1.13 مليون سنتيم
+        </div>
+        <div id="stickyNetInfo" class="text-[10px] text-slate-400 mt-1">
+          الصافي: 350 مليون
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الحاوية الرئيسية المتوافقة مع الهاتف -->
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-4">
+
+    <!-- العنوان والاختصارات السريعة -->
+    <header class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold text-white tracking-tight">حاسبة القروض البنكية</h1>
+          <p class="text-xs text-slate-400 mt-0.5">احسب القسط الشهري والفوائد بسهولة</p>
+        </div>
+        <!-- محول وحدة الإدخال -->
+        <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700/80 shrink-0" role="group">
+          <button type="button" id="unitDzdBtn" onclick="setInputUnit('DZD')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950">
+            دج
+          </button>
+          <button type="button" id="unitMillionBtn" onclick="setInputUnit('MILLION')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+            مليون
+          </button>
+        </div>
+      </div>
+
+      <!-- أزرار اختصار سريعة -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" onclick="applyPreset(3500000, 1, 30)" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800/90 active:scale-95 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          350 مليون (1% / 30 سنة)
+        </button>
+        <button type="button" onclick="applyPreset(3000000, 1, 30)" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800/90 active:scale-95 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          300 مليون (1% / 30 سنة)
+        </button>
+      </div>
+    </header>
+
+    <!-- بطاقة المدخلات مع أزرار + و - -->
+    <section class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-4 sm:p-5 space-y-5 shadow-xl shadow-slate-950/30">
+
+      <!-- 1. قيمة القرض -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label for="loanAmountInput" class="text-sm font-bold text-slate-200">قيمة القرض</label>
+          <span id="loanAmountEquivalent" class="text-xs font-semibold text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-lg">
+            350 مليون سنتيم
+          </span>
+        </div>
+
+        <!-- حقل القيمة مع أزرار - و + -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-step-target="loan"
+            data-step-dir="-1"
+            aria-label="إنقاص قيمة القرض"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-slate-200 text-2xl font-bold transition"
+          >
+            −
+          </button>
+
+          <div class="relative flex-1">
+            <input
+              type="number"
+              inputmode="decimal"
+              id="loanAmountInput"
+              value="3500000"
+              min="10000"
+              step="50000"
+              class="w-full h-12 bg-slate-900 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 pl-16 text-center text-lg font-extrabold text-white outline-none transition"
+            />
+            <span id="loanUnitSuffix" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
+              دج
+            </span>
+          </div>
+
+          <button
+            type="button"
+            data-step-target="loan"
+            data-step-dir="1"
+            aria-label="زيادة قيمة القرض"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-sky-400 text-2xl font-bold transition"
+          >
+            +
+          </button>
+        </div>
+
+        <input
+          type="range"
+          id="loanAmountSlider"
+          min="500000"
+          max="20000000"
+          step="100000"
+          value="3500000"
+          class="w-full mt-2"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500">
+          <span id="sliderMinLabel">50 مليون</span>
+          <span id="sliderStepHint" class="text-slate-400">الخطوة: ±50,000 دج</span>
+          <span id="sliderMaxLabel">2 مليار</span>
+        </div>
+      </div>
+
+      <!-- 2. الراتب الشهري (لحساب دعم CNL وسقف الاقتطاع) -->
+      <div class="pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between mb-2">
+          <label for="salaryInput" class="text-sm font-bold text-slate-200">الراتب الشهري الصافي</label>
+          <span id="salaryMultipleBadge" class="text-xs font-semibold text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-lg">
+            4.2× الحد الأدنى (24,000 دج)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-step-target="salary"
+            data-step-dir="-1"
+            aria-label="إنقاص الراتب"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-slate-200 text-2xl font-bold transition"
+          >
+            −
+          </button>
+
+          <div class="relative flex-1">
+            <input
+              type="number"
+              inputmode="numeric"
+              id="salaryInput"
+              value="100000"
+              min="0"
+              step="5000"
+              class="w-full h-12 bg-slate-900 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 pl-12 text-center text-lg font-extrabold text-white outline-none transition"
+            />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">دج</span>
+          </div>
+
+          <button
+            type="button"
+            data-step-target="salary"
+            data-step-dir="1"
+            aria-label="زيادة الراتب"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-sky-400 text-2xl font-bold transition"
+          >
+            +
+          </button>
+        </div>
+
+        <input
+          type="range"
+          id="salarySlider"
+          min="24000"
+          max="250000"
+          step="2000"
+          value="100000"
+          class="w-full mt-2"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500">
+          <span>24,000 دج</span>
+          <span class="text-slate-400">4× = 96,000 | 6× = 144,000</span>
+          <span>250,000 دج</span>
+        </div>
+      </div>
+
+      <!-- 3. عمر المستهلك -->
+      <div class="pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between mb-2">
+          <label for="userAgeInput" class="text-sm font-bold text-slate-200">العمر</label>
+          <span id="ageStatusBadge" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg">
+            بدون دفعة جدية (≤ 40 سنة)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-step-target="age"
+            data-step-dir="-1"
+            aria-label="إنقاص العمر"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-slate-200 text-2xl font-bold transition"
+          >
+            −
+          </button>
+
+          <div class="relative flex-1">
+            <input
+              type="number"
+              inputmode="numeric"
+              id="userAgeInput"
+              value="35"
+              min="18"
+              max="74"
+              step="1"
+              class="w-full h-12 bg-slate-900 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 pl-12 text-center text-lg font-extrabold text-white outline-none transition"
+            />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">سنة</span>
+          </div>
+
+          <button
+            type="button"
+            data-step-target="age"
+            data-step-dir="1"
+            aria-label="زيادة العمر"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-sky-400 text-2xl font-bold transition"
+          >
+            +
+          </button>
+        </div>
+
+        <input
+          type="range"
+          id="userAgeSlider"
+          min="18"
+          max="74"
+          step="1"
+          value="35"
+          class="w-full mt-2"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500">
+          <span>18 سنة</span>
+          <span class="text-slate-400">أكثر من 40 سنة = 10% دفعة جدية</span>
+          <span>74 سنة</span>
+        </div>
+      </div>
+
+      <!-- 3. نسبة الفائدة السنوية -->
+      <div class="pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between mb-2">
+          <label for="interestRateInput" class="text-sm font-bold text-slate-200">نسبة الفائدة السنوية</label>
+          <span class="text-[11px] text-slate-400">الخطوة: ±0.1%</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-step-target="rate"
+            data-step-dir="-1"
+            aria-label="إنقاص نسبة الفائدة"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-slate-200 text-2xl font-bold transition"
+          >
+            −
+          </button>
+
+          <div class="relative flex-1">
+            <input
+              type="number"
+              inputmode="decimal"
+              id="interestRateInput"
+              value="1"
+              min="0"
+              max="25"
+              step="0.1"
+              class="w-full h-12 bg-slate-900 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 pl-10 text-center text-lg font-extrabold text-white outline-none transition"
+            />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">%</span>
+          </div>
+
+          <button
+            type="button"
+            data-step-target="rate"
+            data-step-dir="1"
+            aria-label="زيادة نسبة الفائدة"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-sky-400 text-2xl font-bold transition"
+          >
+            +
+          </button>
+        </div>
+
+        <input
+          type="range"
+          id="interestRateSlider"
+          min="0"
+          max="15"
+          step="0.1"
+          value="1"
+          class="w-full mt-2"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500">
+          <span>0%</span>
+          <span>7.5%</span>
+          <span>15%</span>
+        </div>
+      </div>
+
+      <!-- 4. مدة السداد (السنوات) -->
+      <div class="pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between mb-2">
+          <label for="loanYearsInput" class="text-sm font-bold text-slate-200">مدة السداد</label>
+          <span id="monthsCountBadge" class="text-xs font-semibold text-slate-300 bg-slate-900 border border-slate-700 px-2.5 py-0.5 rounded-lg">
+            360 شهراً
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-step-target="years"
+            data-step-dir="-1"
+            aria-label="إنقاص عدد السنوات"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-slate-200 text-2xl font-bold transition"
+          >
+            −
+          </button>
+
+          <div class="relative flex-1">
+            <input
+              type="number"
+              inputmode="numeric"
+              id="loanYearsInput"
+              value="30"
+              min="1"
+              max="40"
+              step="1"
+              class="w-full h-12 bg-slate-900 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 pl-12 text-center text-lg font-extrabold text-white outline-none transition"
+            />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">سنة</span>
+          </div>
+
+          <button
+            type="button"
+            data-step-target="years"
+            data-step-dir="1"
+            aria-label="زيادة عدد السنوات"
+            class="stepper-btn h-12 w-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-700 active:bg-sky-500 active:text-slate-950 border border-slate-700 text-sky-400 text-2xl font-bold transition"
+          >
+            +
+          </button>
+        </div>
+
+        <input
+          type="range"
+          id="loanYearsSlider"
+          min="1"
+          max="40"
+          step="1"
+          value="30"
+          class="w-full mt-2"
+        />
+        <div class="flex justify-between text-[11px] text-slate-500">
+          <span>1 سنة</span>
+          <span id="endAgeHint" class="text-sky-400/90 font-medium">العمر عند آخر دفعة: 65 سنة</span>
+          <span id="maxYearsLabel">الحد: 40 سنة</span>
+        </div>
+      </div>
+
+      <!-- 4. الإعانات المالية (CNL & FNPOS) -->
+      <div class="pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-sm font-bold text-slate-200">الإعانات المخصومة</span>
+          <span id="totalSubsidyBadge" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg">
+            بدون دعم
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label id="cnlCardLabel" for="cnlCheckbox" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 has-[:checked]:border-emerald-500/60 has-[:checked]:bg-emerald-500/5 cursor-pointer transition select-none">
+            <input
+              type="checkbox"
+              id="cnlCheckbox"
+              checked
+              class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-emerald-500 cursor-pointer shrink-0"
+            />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white flex items-center gap-1">
+                <span>دعم CNL</span>
+                <span class="text-[10px] font-medium text-slate-400">(تلقائي)</span>
+              </div>
+              <div id="cnlAutoValueText" class="text-[11px] text-emerald-400 font-semibold">40 مليون (4–6×)</div>
+            </div>
+          </label>
+
+          <label for="fnposCheckbox" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 has-[:checked]:border-emerald-500/60 has-[:checked]:bg-emerald-500/5 cursor-pointer transition select-none">
+            <input
+              type="checkbox"
+              id="fnposCheckbox"
+              class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-emerald-500 cursor-pointer shrink-0"
+            />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white">دعم FNPOS</div>
+              <div class="text-[11px] text-sky-400 font-semibold">50 مليون</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- بطاقة ملخص النتائج -->
+    <section class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl shadow-slate-950/30">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">ملخص النتائج</h2>
+        <button type="button" onclick="copyResults()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          <span id="copyBtnText">نسخ النتائج</span>
+        </button>
+      </div>
+
+      <!-- دفعة إثبات الجدية (تظهر عند العمر > 40 سنة) -->
+      <div id="downPaymentCard" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-amber-300">دفعة إثبات الجدية (10%)</div>
+          <div class="text-[11px] text-amber-200/75 mt-0.5">مطلوبة لأن العمر أكبر من 40 سنة</div>
+        </div>
+        <div class="text-left">
+          <div id="downPaymentDzd" class="text-sm font-extrabold text-amber-300">0 دج</div>
+          <div id="downPaymentMillion" class="text-[11px] text-amber-200/80">0 مليون</div>
+        </div>
+      </div>
+
+      <!-- المبلغ الصافي الممول (يظهر بوضوح مع الدعم ودفعة الجدية) -->
+      <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] text-slate-400">المبلغ الصافي الممول من البنك</div>
+          <div id="netFinancedDzd" class="text-base font-extrabold text-white mt-0.5">3,500,000 دج</div>
+        </div>
+        <div class="text-left">
+          <div id="netFinancedMillion" class="text-xs font-semibold text-sky-400">350 مليون سنتيم</div>
+          <div id="subsidyNote" class="text-[11px] text-emerald-400 mt-0.5 hidden"></div>
+        </div>
+      </div>
+
+      <!-- الاقتطاع الكلي والفائدة الكلية -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5">
+          <div class="text-[11px] font-semibold text-slate-400">الاقتطاع الكلي</div>
+          <div id="totalPaymentDzd" class="text-base sm:text-lg font-extrabold text-white mt-1">4,052,657 دج</div>
+          <div id="totalPaymentMillion" class="text-[11px] text-slate-400 mt-0.5">405.27 مليون</div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5">
+          <div class="text-[11px] font-semibold text-amber-400">إجمالي الفوائد</div>
+          <div id="totalInterestDzd" class="text-base sm:text-lg font-extrabold text-amber-300 mt-1">552,657 دج</div>
+          <div id="totalInterestMillion" class="text-[11px] text-slate-400 mt-0.5">55.27 مليون</div>
+        </div>
+      </div>
+
+      <!-- شريط توزيع رأس المال مقابل الفوائد -->
+      <div class="space-y-2">
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden flex p-0.5 border border-slate-700/60">
+          <div id="principalBar" class="bg-sky-500 h-full rounded-r-full transition-all duration-300" style="width: 86.4%"></div>
+          <div id="interestBar" class="bg-amber-400 h-full rounded-l-full transition-all duration-300" style="width: 13.6%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <span class="text-slate-400">رأس المال:</span>
+            <span id="principalPercent" class="font-bold text-slate-200">86.4%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="text-slate-400">الفوائد:</span>
+            <span id="interestPercent" class="font-bold text-amber-300">13.6%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- الراتب الأدنى الموصى به ونسبة الاقتطاع من الراتب -->
+      <div class="pt-3 border-t border-slate-700/60 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-slate-300">الراتب الأدنى الموصى به</div>
+            <div class="text-[11px] text-slate-400">بناءً على سقف اقتطاع 35%</div>
+          </div>
+          <div class="text-left">
+            <div id="recommendedSalaryDzd" class="text-sm font-extrabold text-emerald-400">32,164 دج</div>
+            <div id="recommendedSalaryMillion" class="text-[11px] text-slate-400">~3.22 مليون</div>
+          </div>
+        </div>
+        <div id="salaryRatioBar" class="flex items-center justify-between text-[11px] px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-semibold">
+          <span id="salaryRatioText">نسبة الاقتطاع من راتبك: 10.0%</span>
+          <span id="salaryRatioStatus">مقبول (≤ 35%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- جدول الاستهلاك السنوي القابل للطي -->
+    <section class="bg-slate-800/75 border border-slate-700/70 rounded-2xl overflow-hidden shadow-xl shadow-slate-950/30">
+      <button
+        type="button"
+        id="toggleTableBtn"
+        onclick="toggleAmortizationTable()"
+        class="w-full px-4 py-3.5 flex items-center justify-between text-right hover:bg-slate-800 transition"
+      >
+        <div>
+          <div class="text-sm font-bold text-white">جدول الاستهلاك السنوي</div>
+          <div class="text-[11px] text-slate-400">اضغط لعرض التفاصيل سنة بسنة</div>
+        </div>
+        <svg id="tableChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+
+      <div id="amortizationTableWrapper" class="hidden border-t border-slate-700/70 overflow-x-auto max-h-80">
+        <table class="w-full text-right border-collapse text-xs">
+          <thead class="bg-slate-900 text-slate-300 sticky top-0 z-10 border-b border-slate-700">
+            <tr>
+              <th class="py-2.5 px-3 font-bold">السنة</th>
+              <th class="py-2.5 px-3 font-bold">رأس المال</th>
+              <th class="py-2.5 px-3 font-bold">الفائدة</th>
+              <th class="py-2.5 px-3 font-bold">المتبقي</th>
+            </tr>
+          </thead>
+          <tbody id="amortizationTableBody" class="divide-y divide-slate-700/50 bg-slate-850/40"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // حالة التطبيق
+    const SNMG = 24000; // الحد الأدنى للأجر الوطني المضمون
+    let inputUnit = 'DZD'; // 'DZD' أو 'MILLION'
+    let isTableVisible = false;
+    let userWantsCnl = true;
+
+    // عناصر DOM
+    const loanAmountInput = document.getElementById('loanAmountInput');
+    const loanAmountSlider = document.getElementById('loanAmountSlider');
+    const loanAmountEquivalent = document.getElementById('loanAmountEquivalent');
+    const loanUnitSuffix = document.getElementById('loanUnitSuffix');
+    const sliderMinLabel = document.getElementById('sliderMinLabel');
+    const sliderMaxLabel = document.getElementById('sliderMaxLabel');
+    const sliderStepHint = document.getElementById('sliderStepHint');
+
+    const salaryInput = document.getElementById('salaryInput');
+    const salarySlider = document.getElementById('salarySlider');
+    const salaryMultipleBadge = document.getElementById('salaryMultipleBadge');
+    const cnlCardLabel = document.getElementById('cnlCardLabel');
+    const cnlAutoValueText = document.getElementById('cnlAutoValueText');
+    const salaryRatioBar = document.getElementById('salaryRatioBar');
+    const salaryRatioText = document.getElementById('salaryRatioText');
+    const salaryRatioStatus = document.getElementById('salaryRatioStatus');
+
+    const userAgeInput = document.getElementById('userAgeInput');
+    const userAgeSlider = document.getElementById('userAgeSlider');
+    const ageStatusBadge = document.getElementById('ageStatusBadge');
+    const downPaymentCard = document.getElementById('downPaymentCard');
+    const downPaymentDzd = document.getElementById('downPaymentDzd');
+    const downPaymentMillion = document.getElementById('downPaymentMillion');
+
+    const interestRateInput = document.getElementById('interestRateInput');
+    const interestRateSlider = document.getElementById('interestRateSlider');
+
+    const loanYearsInput = document.getElementById('loanYearsInput');
+    const loanYearsSlider = document.getElementById('loanYearsSlider');
+    const monthsCountBadge = document.getElementById('monthsCountBadge');
+    const endAgeHint = document.getElementById('endAgeHint');
+    const maxYearsLabel = document.getElementById('maxYearsLabel');
+
+    const cnlCheckbox = document.getElementById('cnlCheckbox');
+    const fnposCheckbox = document.getElementById('fnposCheckbox');
+    const totalSubsidyBadge = document.getElementById('totalSubsidyBadge');
+    const subsidyNote = document.getElementById('subsidyNote');
+
+    const monthlyPaymentDzd = document.getElementById('monthlyPaymentDzd');
+    const monthlyPaymentMillion = document.getElementById('monthlyPaymentMillion');
+    const stickyNetInfo = document.getElementById('stickyNetInfo');
+
+    const netFinancedDzd = document.getElementById('netFinancedDzd');
+    const netFinancedMillion = document.getElementById('netFinancedMillion');
+    const totalPaymentDzd = document.getElementById('totalPaymentDzd');
+    const totalPaymentMillion = document.getElementById('totalPaymentMillion');
+    const totalInterestDzd = document.getElementById('totalInterestDzd');
+    const totalInterestMillion = document.getElementById('totalInterestMillion');
+
+    const recommendedSalaryDzd = document.getElementById('recommendedSalaryDzd');
+    const recommendedSalaryMillion = document.getElementById('recommendedSalaryMillion');
+
+    const principalBar = document.getElementById('principalBar');
+    const interestBar = document.getElementById('interestBar');
+    const principalPercent = document.getElementById('principalPercent');
+    const interestPercent = document.getElementById('interestPercent');
+    const amortizationTableBody = document.getElementById('amortizationTableBody');
+
+    // تنسيق الدينار الجزائري
+    function formatDzd(value, decimals = 0) {
+      return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(value) + ' دج';
+    }
+
+    // تنسيق مليون سنتيم
+    function formatMillion(dzdValue, shortLabel = false) {
+      const millions = dzdValue / 10000;
+      const formatted = new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: millions % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      }).format(millions);
+      return shortLabel ? `${formatted} مليون` : `${formatted} مليون سنتيم`;
+    }
+
+    // حساب القسط الشهري الثابت
+    function calculateMonthlyPayment(principal, annualRate, years) {
+      if (principal <= 0) return 0;
+      const months = years * 12;
+      if (months <= 0) return 0;
+      if (annualRate <= 0) return principal / months;
+      const monthlyRate = (annualRate / 100) / 12;
+      const factor = Math.pow(1 + monthlyRate, months);
+      return (principal * monthlyRate * factor) / (factor - 1);
+    }
+
+    function getGrossLoanInDzd() {
+      const rawVal = parseFloat(loanAmountInput.value);
+      if (isNaN(rawVal) || rawVal < 0) return 0;
+      return inputUnit === 'DZD' ? rawVal : rawVal * 10000;
+    }
+
+    function getSalaryInDzd() {
+      const raw = parseFloat(salaryInput.value);
+      return isNaN(raw) || raw < 0 ? 0 : raw;
+    }
+
+    // حساب استحقاق دعم CNL أوتوماتيكياً بناءً على الراتب مقارنة بالحد الأدنى للأجور (24,000 دج)
+    function getAutoCnlInfo(salary) {
+      const fourTimes = SNMG * 4; // 96,000 دج
+      const sixTimes = SNMG * 6;  // 144,000 دج
+      if (salary < fourTimes) {
+        return { eligible: true, amount: 700000, label: '70 مليون (< 4×)' };
+      }
+      if (salary <= sixTimes) {
+        return { eligible: true, amount: 400000, label: '40 مليون (4–6×)' };
+      }
+      return { eligible: false, amount: 0, label: 'محروم (> 6×)' };
+    }
+
+    function getSubsidyBreakdown() {
+      const salary = getSalaryInDzd();
+      const cnlInfo = getAutoCnlInfo(salary);
+      const cnl = (cnlInfo.eligible && cnlCheckbox.checked) ? cnlInfo.amount : 0;
+      const fnpos = fnposCheckbox.checked ? 500000 : 0;
+      const names = [];
+      if (cnl > 0) names.push('CNL');
+      if (fnpos > 0) names.push('FNPOS');
+      return { totalSubsidy: cnl + fnpos, activeNames: names, cnlInfo, cnlAmount: cnl };
+    }
+
+    // الحصول على العمر المحصور بين 18 و 74 والحد الأقصى المسموح لسنوات القرض (سقف 75 سنة)
+    function getAgeAndMaxYears() {
+      const parsedAge = parseInt(userAgeInput.value, 10);
+      const age = Math.min(74, Math.max(18, isNaN(parsedAge) ? 18 : parsedAge));
+      const maxAllowedYears = Math.max(1, Math.min(40, 75 - age));
+      return { age, maxAllowedYears };
+    }
+
+    // تعديل القيم عبر أزرار + و -
+    function stepValue(target, dir) {
+      if (target === 'loan') {
+        const step = inputUnit === 'DZD' ? 50000 : 5;
+        const min = inputUnit === 'DZD' ? 10000 : 1;
+        const current = parseFloat(loanAmountInput.value) || 0;
+        let next = Math.max(min, current + dir * step);
+        next = inputUnit === 'DZD' ? Math.round(next) : Math.round(next * 100) / 100;
+        loanAmountInput.value = next;
+        loanAmountSlider.value = Math.min(parseFloat(loanAmountSlider.max), Math.max(parseFloat(loanAmountSlider.min), next));
+      } else if (target === 'salary') {
+        const current = parseFloat(salaryInput.value) || 0;
+        const next = Math.max(0, Math.round(current + dir * 5000));
+        salaryInput.value = next;
+        salarySlider.value = Math.min(250000, Math.max(24000, next));
+      } else if (target === 'age') {
+        const current = parseInt(userAgeInput.value, 10) || 35;
+        const next = Math.min(74, Math.max(18, current + dir));
+        userAgeInput.value = next;
+        userAgeSlider.value = next;
+      } else if (target === 'rate') {
+        const current = parseFloat(interestRateInput.value) || 0;
+        let next = Math.round((current + dir * 0.1) * 10) / 10;
+        next = Math.min(25, Math.max(0, next));
+        interestRateInput.value = next;
+        interestRateSlider.value = Math.min(15, next);
+      } else if (target === 'years') {
+        const { maxAllowedYears } = getAgeAndMaxYears();
+        const current = parseInt(loanYearsInput.value, 10) || 1;
+        const next = Math.min(maxAllowedYears, Math.max(1, current + dir));
+        loanYearsInput.value = next;
+        loanYearsSlider.value = next;
+      }
+      calculateLoan();
+    }
+
+    // دعم النقر والضغط المطول على أزرار + و - للهاتف والحاسوب
+    document.querySelectorAll('.stepper-btn').forEach(btn => {
+      let holdTimeout = null;
+      let holdInterval = null;
+      const target = btn.dataset.stepTarget;
+      const dir = parseInt(btn.dataset.stepDir, 10);
+
+      const startHold = (e) => {
+        e.preventDefault();
+        stepValue(target, dir);
+        holdTimeout = setTimeout(() => {
+          holdInterval = setInterval(() => stepValue(target, dir), 90);
+        }, 380);
+      };
+
+      const stopHold = () => {
+        clearTimeout(holdTimeout);
+        clearInterval(holdInterval);
+        holdTimeout = null;
+        holdInterval = null;
+      };
+
+      btn.addEventListener('pointerdown', startHold);
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+    });
+
+    // تبديل وحدة الإدخال بين الدينار ومليون سنتيم
+    function setInputUnit(unit) {
+      if (unit === inputUnit) return;
+      const currentDzd = getGrossLoanInDzd();
+      inputUnit = unit;
+
+      const unitDzdBtn = document.getElementById('unitDzdBtn');
+      const unitMillionBtn = document.getElementById('unitMillionBtn');
+
+      if (unit === 'DZD') {
+        unitDzdBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950';
+        unitMillionBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+        loanUnitSuffix.textContent = 'دج';
+        loanAmountInput.step = 50000;
+        loanAmountInput.min = 10000;
+        loanAmountInput.value = Math.round(currentDzd);
+
+        loanAmountSlider.min = 500000;
+        loanAmountSlider.max = 20000000;
+        loanAmountSlider.step = 100000;
+        loanAmountSlider.value = Math.min(20000000, Math.max(500000, currentDzd));
+
+        sliderMinLabel.textContent = '50 مليون';
+        sliderMaxLabel.textContent = '2 مليار';
+        sliderStepHint.textContent = 'الخطوة: ±50,000 دج';
+      } else {
+        unitMillionBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950';
+        unitDzdBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+        loanUnitSuffix.textContent = 'مليون';
+        loanAmountInput.step = 5;
+        loanAmountInput.min = 1;
+        loanAmountInput.value = +(currentDzd / 10000).toFixed(2);
+
+        loanAmountSlider.min = 50;
+        loanAmountSlider.max = 2000;
+        loanAmountSlider.step = 10;
+        loanAmountSlider.value = Math.min(2000, Math.max(50, currentDzd / 10000));
+
+        sliderMinLabel.textContent = '50 مليون';
+        sliderMaxLabel.textContent = '2000 مليون';
+        sliderStepHint.textContent = 'الخطوة: ±5 مليون';
+      }
+
+      calculateLoan();
+    }
+
+    // تطبيق القيم الجاهزة
+    function applyPreset(dzdAmount, rate, years) {
+      const { maxAllowedYears } = getAgeAndMaxYears();
+      const clampedYears = Math.min(maxAllowedYears, years);
+      if (inputUnit === 'DZD') {
+        loanAmountInput.value = dzdAmount;
+        loanAmountSlider.value = dzdAmount;
+      } else {
+        loanAmountInput.value = dzdAmount / 10000;
+        loanAmountSlider.value = dzdAmount / 10000;
+      }
+      interestRateInput.value = rate;
+      interestRateSlider.value = rate;
+      loanYearsInput.value = clampedYears;
+      loanYearsSlider.value = clampedYears;
+      calculateLoan();
+    }
+
+    // الحساب الرئيسي وتحديث الواجهة
+    function calculateLoan() {
+      const grossPrincipal = Math.max(0, getGrossLoanInDzd());
+      const { age, maxAllowedYears } = getAgeAndMaxYears();
+
+      // تقييد الحد الأقصى لمدة السداد حتى لا يتجاوز العمر 75 سنة عند آخر دفعة
+      loanYearsInput.max = maxAllowedYears;
+      loanYearsSlider.max = maxAllowedYears;
+      maxYearsLabel.textContent = `الحد: ${maxAllowedYears} سنة`;
+
+      let parsedYears = parseInt(loanYearsInput.value, 10);
+      if (isNaN(parsedYears) || parsedYears < 1) parsedYears = 1;
+      const years = Math.min(maxAllowedYears, parsedYears);
+      if (parsedYears > maxAllowedYears) {
+        loanYearsInput.value = years;
+      }
+      loanYearsSlider.value = years;
+      const months = years * 12;
+
+      // دفعة إثبات الجدية 10% إذا كان العمر أكبر من 40 سنة
+      const hasDownPayment = age > 40;
+      const downPayment = hasDownPayment ? grossPrincipal * 0.10 : 0;
+
+      if (hasDownPayment) {
+        ageStatusBadge.textContent = 'دفعة جدية 10% (العمر > 40)';
+        ageStatusBadge.className = 'text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-lg';
+        downPaymentCard.classList.remove('hidden');
+        downPaymentDzd.textContent = formatDzd(downPayment, 0);
+        downPaymentMillion.textContent = formatMillion(downPayment, true);
+      } else {
+        ageStatusBadge.textContent = 'بدون دفعة جدية (≤ 40 سنة)';
+        ageStatusBadge.className = 'text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg';
+        downPaymentCard.classList.add('hidden');
+      }
+
+      const endAge = age + years;
+      endAgeHint.textContent = `العمر عند آخر دفعة: ${endAge} سنة`;
+
+      // تحديث الراتب واستحقاق دعم CNL الأوتوماتيكي
+      const salary = getSalaryInDzd();
+      const snmgRatio = salary / SNMG;
+      salaryMultipleBadge.textContent = `${snmgRatio.toFixed(1)}× الحد الأدنى (${SNMG.toLocaleString('en-US')} دج)`;
+
+      const autoCnl = getAutoCnlInfo(salary);
+      if (autoCnl.eligible) {
+        cnlCheckbox.disabled = false;
+        cnlCheckbox.checked = userWantsCnl;
+        cnlCardLabel.classList.remove('opacity-55', 'cursor-not-allowed', 'border-rose-500/40');
+        cnlCardLabel.classList.add('cursor-pointer');
+        cnlAutoValueText.textContent = autoCnl.label;
+        cnlAutoValueText.className = 'text-[11px] text-emerald-400 font-semibold';
+      } else {
+        cnlCheckbox.checked = false;
+        cnlCheckbox.disabled = true;
+        cnlCardLabel.classList.add('opacity-55', 'cursor-not-allowed', 'border-rose-500/40');
+        cnlCardLabel.classList.remove('cursor-pointer');
+        cnlAutoValueText.textContent = autoCnl.label;
+        cnlAutoValueText.className = 'text-[11px] text-rose-400 font-semibold';
+      }
+
+      const { totalSubsidy, activeNames } = getSubsidyBreakdown();
+      const principal = Math.max(0, grossPrincipal - downPayment - totalSubsidy);
+      const parsedRate = parseFloat(interestRateInput.value);
+      const annualRate = isNaN(parsedRate) || parsedRate < 0 ? 0 : parsedRate;
+
+      loanAmountEquivalent.textContent = inputUnit === 'DZD'
+        ? formatMillion(grossPrincipal)
+        : formatDzd(grossPrincipal, 0);
+
+      monthsCountBadge.textContent = `${months} شهراً`;
+
+      if (totalSubsidy > 0) {
+        totalSubsidyBadge.textContent = `مخصوم: ${formatMillion(totalSubsidy, true)}`;
+        subsidyNote.textContent = `خصم ${activeNames.join(' + ')}: -${formatMillion(totalSubsidy, true)}`;
+        subsidyNote.classList.remove('hidden');
+      } else {
+        totalSubsidyBadge.textContent = 'بدون دعم';
+        subsidyNote.classList.add('hidden');
+      }
+
+      netFinancedDzd.textContent = formatDzd(principal, 0);
+      netFinancedMillion.textContent = formatMillion(principal);
+      stickyNetInfo.textContent = `الصافي: ${formatMillion(principal, true)}`;
+
+      const monthlyPayment = calculateMonthlyPayment(principal, annualRate, years);
+      const totalPayment = monthlyPayment * months;
+      const totalInterest = Math.max(0, totalPayment - principal);
+
+      monthlyPaymentDzd.textContent = formatDzd(monthlyPayment, 2);
+      monthlyPaymentMillion.textContent = formatMillion(monthlyPayment);
+
+      totalPaymentDzd.textContent = formatDzd(totalPayment, 0);
+      totalPaymentMillion.textContent = formatMillion(totalPayment, true);
+
+      totalInterestDzd.textContent = formatDzd(totalInterest, 0);
+      totalInterestMillion.textContent = formatMillion(totalInterest, true);
+
+      const minSalary = monthlyPayment > 0 ? monthlyPayment / 0.35 : 0;
+      recommendedSalaryDzd.textContent = formatDzd(minSalary, 0);
+      recommendedSalaryMillion.textContent = `~${formatMillion(minSalary, true)}`;
+
+      // تحديث مؤشر نسبة الاقتطاع من الراتب المدخل
+      if (salary > 0) {
+        const deductionPct = (monthlyPayment / salary) * 100;
+        salaryRatioText.textContent = `نسبة الاقتطاع من راتبك: ${deductionPct.toFixed(1)}%`;
+        if (deductionPct <= 35) {
+          salaryRatioStatus.textContent = 'مقبول (≤ 35%)';
+          salaryRatioBar.className = 'flex items-center justify-between text-[11px] px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-semibold';
+        } else {
+          salaryRatioStatus.textContent = 'يتجاوز سقف 35%';
+          salaryRatioBar.className = 'flex items-center justify-between text-[11px] px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 font-semibold';
+        }
+      } else {
+        salaryRatioText.textContent = 'أدخل الراتب لحساب نسبة الاقتطاع';
+        salaryRatioStatus.textContent = '';
+        salaryRatioBar.className = 'flex items-center justify-between text-[11px] px-3 py-2 rounded-lg bg-slate-900/80 border border-slate-700/60 text-slate-400 font-semibold';
+      }
+
+      const pRatio = totalPayment > 0 ? (principal / totalPayment) * 100 : 100;
+      const iRatio = totalPayment > 0 ? (totalInterest / totalPayment) * 100 : 0;
+      principalBar.style.width = `${pRatio.toFixed(2)}%`;
+      interestBar.style.width = `${iRatio.toFixed(2)}%`;
+      principalPercent.textContent = `${pRatio.toFixed(1)}%`;
+      interestPercent.textContent = `${iRatio.toFixed(1)}%`;
+
+      if (isTableVisible) {
+        renderAmortizationTable(principal, annualRate, years, monthlyPayment);
+      }
+    }
+
+    // توليد جدول الاستهلاك السنوي
+    function renderAmortizationTable(principal, annualRate, years, monthlyPayment) {
+      let balance = principal;
+      const monthlyRate = (annualRate / 100) / 12;
+      let rowsHtml = '';
+
+      for (let year = 1; year <= years; year++) {
+        let yearlyPrincipal = 0;
+        let yearlyInterest = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          if (balance <= 0.01) break;
+          const interestForMonth = balance * monthlyRate;
+          let principalForMonth = monthlyPayment - interestForMonth;
+          if (principalForMonth > balance) principalForMonth = balance;
+          yearlyInterest += interestForMonth;
+          yearlyPrincipal += principalForMonth;
+          balance = Math.max(0, balance - principalForMonth);
+        }
+
+        rowsHtml += `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-200">${year}</td>
+            <td class="py-2.5 px-3 text-sky-400 font-semibold">${formatDzd(yearlyPrincipal, 0)}</td>
+            <td class="py-2.5 px-3 text-amber-300 font-semibold">${formatDzd(yearlyInterest, 0)}</td>
+            <td class="py-2.5 px-3 text-slate-200 font-semibold">${formatDzd(balance, 0)}</td>
+          </tr>
+        `;
+      }
+
+      amortizationTableBody.innerHTML = rowsHtml;
+    }
+
+    // إظهار / إخفاء جدول الاستهلاك
+    function toggleAmortizationTable() {
+      const wrapper = document.getElementById('amortizationTableWrapper');
+      const chevron = document.getElementById('tableChevron');
+      isTableVisible = !isTableVisible;
+
+      if (isTableVisible) {
+        wrapper.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+        calculateLoan();
+      } else {
+        wrapper.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    // نسخ ملخص النتائج
+    function copyResults() {
+      const grossPrincipal = getGrossLoanInDzd();
+      const salary = getSalaryInDzd();
+      const { age } = getAgeAndMaxYears();
+      const downPayment = age > 40 ? grossPrincipal * 0.10 : 0;
+      const { totalSubsidy, activeNames, cnlInfo } = getSubsidyBreakdown();
+      const netPrincipal = Math.max(0, grossPrincipal - downPayment - totalSubsidy);
+      const rate = interestRateInput.value;
+      const years = parseInt(loanYearsInput.value, 10) || 1;
+
+      const lines = [
+        `ملخص حساب القرض:`,
+        `- الراتب الشهري: ${formatDzd(salary, 0)} (CNL: ${cnlInfo.label})`,
+        `- العمر: ${age} سنة (العمر عند آخر دفعة: ${age + years} سنة)`,
+        `- قيمة القرض: ${formatDzd(grossPrincipal, 0)} (${formatMillion(grossPrincipal)})`,
+        downPayment > 0
+          ? `- دفعة إثبات الجدية (10%): ${formatDzd(downPayment, 0)} (${formatMillion(downPayment)})`
+          : `- دفعة إثبات الجدية: لا توجد (العمر ≤ 40 سنة)`,
+        totalSubsidy > 0
+          ? `- الدعم (${activeNames.join(' + ')}): -${formatDzd(totalSubsidy, 0)}`
+          : `- الدعم: لا يوجد`,
+        `- الصافي الممول من البنك: ${formatDzd(netPrincipal, 0)}`,
+        `- الفائدة: ${rate}% | المدة: ${years} سنة`,
+        `- الاقتطاع الشهري: ${monthlyPaymentDzd.textContent} (${monthlyPaymentMillion.textContent})`,
+        `- الاقتطاع الكلي: ${totalPaymentDzd.textContent}`,
+        `- إجمالي الفوائد: ${totalInterestDzd.textContent}`
+      ];
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+
+      const copyBtnText = document.getElementById('copyBtnText');
+      copyBtnText.textContent = 'تم النسخ!';
+      setTimeout(() => {
+        copyBtnText.textContent = 'نسخ النتائج';
+      }, 1800);
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    // ربط الأحداث
+    cnlCheckbox.addEventListener('change', () => {
+      if (!cnlCheckbox.disabled) {
+        userWantsCnl = cnlCheckbox.checked;
+      }
+      calculateLoan();
+    });
+
+    ['change', 'input'].forEach(evt => {
+      fnposCheckbox.addEventListener(evt, calculateLoan);
+
+      salaryInput.addEventListener(evt, () => {
+        const val = parseFloat(salaryInput.value);
+        if (!isNaN(val)) {
+          salarySlider.value = Math.min(250000, Math.max(24000, val));
+        }
+        calculateLoan();
+      });
+      salarySlider.addEventListener(evt, () => {
+        salaryInput.value = salarySlider.value;
+        calculateLoan();
+      });
+
+      loanAmountInput.addEventListener(evt, () => {
+        loanAmountSlider.value = loanAmountInput.value;
+        calculateLoan();
+      });
+      loanAmountSlider.addEventListener(evt, () => {
+        loanAmountInput.value = loanAmountSlider.value;
+        calculateLoan();
+      });
+
+      userAgeInput.addEventListener(evt, () => {
+        const val = parseInt(userAgeInput.value, 10);
+        if (!isNaN(val)) {
+          const clamped = Math.min(74, Math.max(18, val));
+          userAgeSlider.value = clamped;
+          if (evt === 'change') {
+            userAgeInput.value = clamped;
+          }
+        }
+        calculateLoan();
+      });
+      userAgeSlider.addEventListener(evt, () => {
+        userAgeInput.value = userAgeSlider.value;
+        calculateLoan();
+      });
+
+      interestRateInput.addEventListener(evt, () => {
+        interestRateSlider.value = interestRateInput.value;
+        calculateLoan();
+      });
+      interestRateSlider.addEventListener(evt, () => {
+        interestRateInput.value = interestRateSlider.value;
+        calculateLoan();
+      });
+
+      loanYearsInput.addEventListener(evt, () => {
+        loanYearsSlider.value = loanYearsInput.value;
+        calculateLoan();
+      });
+      loanYearsSlider.addEventListener(evt, () => {
+        loanYearsInput.value = loanYearsSlider.value;
+        calculateLoan();
+      });
+    });
+
+    // التشغيل الأولي
+    document.addEventListener('DOMContentLoaded', calculateLoan);
+    calculateLoan();
+  </script>
+</body>
+</html>
