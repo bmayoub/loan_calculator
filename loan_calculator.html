@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>حاسبة القروض | بسيطة وموافقة للهاتف</title>
+  <title>حاسبة القروض البنكية</title>
   <!-- خط القاهرة العربي -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,7 +132,6 @@
       <div class="flex items-center justify-between gap-2">
         <div>
           <h1 class="text-xl font-extrabold text-white tracking-tight">حاسبة القروض البنكية</h1>
-          <p class="text-xs text-slate-400 mt-0.5">احسب القسط الشهري والفوائد بسهولة</p>
         </div>
         <!-- محول وحدة الإدخال -->
         <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700/80 shrink-0" role="group">
@@ -143,16 +142,6 @@
             مليون
           </button>
         </div>
-      </div>
-
-      <!-- أزرار اختصار سريعة -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1">
-        <button type="button" onclick="applyPreset(3500000, 1, 30)" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800/90 active:scale-95 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-          350 مليون (1% / 30 سنة)
-        </button>
-        <button type="button" onclick="applyPreset(3000000, 1, 30)" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800/90 active:scale-95 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-          300 مليون (1% / 30 سنة)
-        </button>
       </div>
     </header>
 
@@ -505,10 +494,13 @@
     </section>
 
     <!-- بطاقة ملخص النتائج -->
-    <section class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl shadow-slate-950/30">
+    <section class="bg-gradient-to-br from-sky-950/95 via-indigo-950/90 to-slate-900 border border-sky-500/45 ring-1 ring-sky-400/15 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl shadow-sky-950/50">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-white">ملخص النتائج</h2>
-        <button type="button" onclick="copyResults()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+        <h2 class="text-sm font-extrabold text-sky-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span>ملخص النتائج</span>
+        </h2>
+        <button type="button" onclick="copyResults()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-400/30 text-xs font-semibold text-sky-200 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
           </svg>
@@ -517,10 +509,10 @@
       </div>
 
       <!-- دفعة إثبات الجدية (تظهر عند العمر > 40 سنة) -->
-      <div id="downPaymentCard" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 flex items-center justify-between gap-2">
+      <div id="downPaymentCard" class="hidden bg-amber-500/15 border border-amber-400/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
         <div>
           <div class="text-xs font-bold text-amber-300">دفعة إثبات الجدية (10%)</div>
-          <div class="text-[11px] text-amber-200/75 mt-0.5">مطلوبة لأن العمر أكبر من 40 سنة</div>
+          <div class="text-[11px] text-amber-200/80 mt-0.5">مطلوبة لأن العمر أكبر من 40 سنة</div>
         </div>
         <div class="text-left">
           <div id="downPaymentDzd" class="text-sm font-extrabold text-amber-300">0 دج</div>
@@ -529,29 +521,29 @@
       </div>
 
       <!-- المبلغ الصافي الممول (يظهر بوضوح مع الدعم ودفعة الجدية) -->
-      <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5 flex items-center justify-between gap-2">
+      <div class="bg-slate-950/60 border border-sky-500/25 rounded-xl p-3.5 flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] text-slate-400">المبلغ الصافي الممول من البنك</div>
+          <div class="text-[11px] text-sky-200/75">المبلغ الصافي الممول من البنك</div>
           <div id="netFinancedDzd" class="text-base font-extrabold text-white mt-0.5">3,500,000 دج</div>
         </div>
         <div class="text-left">
-          <div id="netFinancedMillion" class="text-xs font-semibold text-sky-400">350 مليون سنتيم</div>
+          <div id="netFinancedMillion" class="text-xs font-semibold text-sky-300">350 مليون سنتيم</div>
           <div id="subsidyNote" class="text-[11px] text-emerald-400 mt-0.5 hidden"></div>
         </div>
       </div>
 
       <!-- الاقتطاع الكلي والفائدة الكلية -->
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5">
-          <div class="text-[11px] font-semibold text-slate-400">الاقتطاع الكلي</div>
+        <div class="bg-slate-950/60 border border-sky-500/25 rounded-xl p-3.5">
+          <div class="text-[11px] font-semibold text-sky-200/75">الاقتطاع الكلي</div>
           <div id="totalPaymentDzd" class="text-base sm:text-lg font-extrabold text-white mt-1">4,052,657 دج</div>
-          <div id="totalPaymentMillion" class="text-[11px] text-slate-400 mt-0.5">405.27 مليون</div>
+          <div id="totalPaymentMillion" class="text-[11px] text-slate-300/80 mt-0.5">405.27 مليون</div>
         </div>
 
-        <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5">
-          <div class="text-[11px] font-semibold text-amber-400">إجمالي الفوائد</div>
+        <div class="bg-slate-950/60 border border-amber-400/25 rounded-xl p-3.5">
+          <div class="text-[11px] font-semibold text-amber-300">إجمالي الفوائد</div>
           <div id="totalInterestDzd" class="text-base sm:text-lg font-extrabold text-amber-300 mt-1">552,657 دج</div>
-          <div id="totalInterestMillion" class="text-[11px] text-slate-400 mt-0.5">55.27 مليون</div>
+          <div id="totalInterestMillion" class="text-[11px] text-slate-300/80 mt-0.5">55.27 مليون</div>
         </div>
       </div>
 
@@ -625,6 +617,10 @@
         </table>
       </div>
     </section>
+
+    <footer class="pt-2 pb-4 text-center text-[11px] text-slate-500">
+      آخر تحديث: <span id="lastUpdatedDate">2026-12-04</span>
+    </footer>
 
   </main>
 
@@ -873,24 +869,6 @@
         sliderStepHint.textContent = 'الخطوة: ±5 مليون';
       }
 
-      calculateLoan();
-    }
-
-    // تطبيق القيم الجاهزة
-    function applyPreset(dzdAmount, rate, years) {
-      const { maxAllowedYears } = getAgeAndMaxYears();
-      const clampedYears = Math.min(maxAllowedYears, years);
-      if (inputUnit === 'DZD') {
-        loanAmountInput.value = dzdAmount;
-        loanAmountSlider.value = dzdAmount;
-      } else {
-        loanAmountInput.value = dzdAmount / 10000;
-        loanAmountSlider.value = dzdAmount / 10000;
-      }
-      interestRateInput.value = rate;
-      interestRateSlider.value = rate;
-      loanYearsInput.value = clampedYears;
-      loanYearsSlider.value = clampedYears;
       calculateLoan();
     }
 
